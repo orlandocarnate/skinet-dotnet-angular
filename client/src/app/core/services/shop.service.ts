@@ -14,6 +14,10 @@ export class ShopService {
   public brands: string[] = [];
   public types: string[] = [];
 
+  public getProduct(id: number): Observable<Product> {
+    return this.http.get<Product>(this.baseUrl + 'products/' + id);
+  }
+
   public getProducts(shopParams: ShopParams): Observable<Pagination<Product>> {
     let params = new HttpParams();
 
