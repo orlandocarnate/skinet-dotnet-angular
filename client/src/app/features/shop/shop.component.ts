@@ -9,7 +9,9 @@ import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuTrigger } from '@angular/material/menu';
 import { MatListOption, MatSelectionList, MatSelectionListChange } from '@angular/material/list';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { ShopParams } from '../../shared/models/shopParams';
+import { Pagination } from '../../shared/models/pagination';
 
 @Component({
   selector: 'app-shop',
@@ -20,6 +22,7 @@ import { ShopParams } from '../../shared/models/shopParams';
     MatListOption,
     MatMenu,
     MatMenuTrigger,
+    MatPaginator,
     MatSelectionList,
     ProductItemComponent,
   ],
@@ -29,7 +32,7 @@ import { ShopParams } from '../../shared/models/shopParams';
 export class ShopComponent implements OnInit {
   private shopService = inject(ShopService);
   private dialogService = inject(MatDialog);
-  public products: Product[] = [];
+  public products?: Pagination<Product>;
   public sortOptions = [
     { name: 'Alphabetical', value: 'name'},
     { name: 'Price: Low-High', value: 'priceAsc'},
@@ -37,6 +40,7 @@ export class ShopComponent implements OnInit {
   ]
 
   public shopParams = new ShopParams();
+  public pageSizeOptions = [5, 10, 15, 20];
 
   ngOnInit(): void {
     this.initShop();
@@ -52,7 +56,7 @@ export class ShopComponent implements OnInit {
     // http obervables automatically unsubscribes
     this.shopService.getProducts(this.shopParams).subscribe({
       next: response => {
-        this.products = response.data;
+        this.products = response;
       },
       error: error => console.error(error)
     })
@@ -62,6 +66,7 @@ export class ShopComponent implements OnInit {
     const selectedOption = event.options[0];
     if (selectedOption) {
       this.shopParams.sort = selectedOption.value;
+      this.shopParams.pageNumber = 1;
       this.getProducts();
       console.log(this.shopParams.sort);
     }
@@ -82,9 +87,16 @@ export class ShopComponent implements OnInit {
           console.log(result);
           this.shopParams.brands = result.selectedBrands;
           this.shopParams.types = result.selectedTypes;
+          this.shopParams.pageNumber = 1;
           this.getProducts();
         }
       }
     })
+  }
+
+  public handelPageEvent(event: PageEvent): void {
+    this.shopParams.pageNumber = event.pageIndex + 1;
+    this.shopParams.pageSize = event.pageSize;
+    this.getProducts();
   }
 }
