@@ -5,17 +5,19 @@ import { MatCard } from '@angular/material/card'
 import { MatDialog } from '@angular/material/dialog'
 import { ProductItemComponent } from './product-item/product-item.component';
 import { FiltersDialogComponent } from './filters-dialog/filters-dialog.component';
-import { MatButton } from '@angular/material/button';
+import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuTrigger } from '@angular/material/menu';
 import { MatListOption, MatSelectionList, MatSelectionListChange } from '@angular/material/list';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { ShopParams } from '../../shared/models/shopParams';
 import { Pagination } from '../../shared/models/pagination';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-shop',
   imports: [
+    FormsModule,
     MatButton,
     // MatCard,
     MatIcon,
@@ -25,7 +27,8 @@ import { Pagination } from '../../shared/models/pagination';
     MatPaginator,
     MatSelectionList,
     ProductItemComponent,
-  ],
+    MatIconButton
+],
   templateUrl: './shop.component.html',
   styleUrl: './shop.component.scss',
 })
@@ -60,6 +63,11 @@ export class ShopComponent implements OnInit {
       },
       error: error => console.error(error)
     })
+  }
+
+  public onSearchChange(): void {
+    this.shopParams.pageNumber = 1;
+    this.getProducts();
   }
 
   public onSortChange(event: MatSelectionListChange): void {
